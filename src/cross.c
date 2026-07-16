@@ -1,12 +1,15 @@
 #include "cross.h"
 
+
 #ifdef RUSM_PLAT_WINDOWS
 char pathtonasm[MAX_PATH] = {0};
 char *linker = NULL;
 char pathtolinker[MAX_PATH] = {0};
+const char *execext = ".exe";
 #else
 const char *pathtonasm = "/usr/bin/nasm";
 const char *linker = "/usr/bin/ld";
+const char *execext = "";
 #endif
 
 #ifdef RUSM_PLAT_WINDOWS
@@ -122,4 +125,32 @@ FileType check_file_type(const char *filename)
     }
 
     return FILE_TYPE_UNKNOWN;
+}
+
+int exec_nasm(const char *fmt, const char *flags, const char *input_file, const char *output_file)
+{
+    char cmd[2048];
+    #if defined(RUSM_PLAT_WINDOWS)
+        snprintf(cmd, sizeof(cmd), "\"\"%s\" -f %s %s \"%s\" -o \"%s\"\"",
+        pathtonasm, fmt, flags ? flags : "", input_file, output_file);
+    #else
+        snprintf(cmd, sizeof(cmd), "\"%s\" -f %s %s \"%s\" -o \"%s\"", pathtonasm, fmt, flags ? flags : "", input_file, output_file);
+    #endif
+
+    return system(cmd);
+}
+int linkfile(const char *fmt, const char *typeofapp, char **libs, const char *input_obj, const char *output_exe)
+{
+    char cmd[2048];
+
+    #if defined(RUSM_PLAT_WINDOWS)
+        snprintf(cmd, sizeof(cmd), "\"%s\" /nodefaultlib /subsystem:%s /entry:main %s /out:\"%s\" %s",
+        linker, typeofapp ? typeofapp : "console", (libs && libs[0]) ? libs[0] : "", output_exe, input_obj);
+    #else
+        (void)typeofapp;
+        (void)fmt;
+        snprintf(cmd, sizeof(cmd), "%s %s -o \"%s\" \"%s\"", linker, (libs && libs[0]) ? libs[0] : "", output_exe, input_obj);
+    #endif
+
+    return system(cmd);
 }

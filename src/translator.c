@@ -2,6 +2,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include "translator.h"
+#include "cross.h"
+
 
 Translate keywords[] = {
   {"присвоить", "mov", 3},
@@ -107,7 +109,7 @@ Translate keywords[] = {
   {"вернуться_из_прерывания_64", "iretq", 2},
   {"вызвать_систему_64", "syscall", 3},
   {"вернуться_из_системы_64", "sysret", 3},
-  {"вызвать_системное_прерывание", "int 0x80", 1},
+  {"вызвать_системное_прерывание", "int", 1},
   {"вызвать_систему_32", "sysenter", 1},
   {"вернуться_из_системы_32", "sysexit", 1},
   {"обменять_гс", "swapgs", 3},
@@ -163,107 +165,125 @@ Translate keywords[] = {
   {"бп", "rbp", 2},
   {"бп", "ebp", 3},
   {"данные", ".data", 3},
-  {"текст", ".text", 3}
+  {"текст", ".text", 3},
+  {"%определить", "%define", 3},
+  {"%еслине_определено", "%ifndef", 3},
+  {"%если_определено", "%ifdef", 3},
+  {"%если", "%if", 3},
+  {"%конец_определения", "%endif", 3},
+  {"%иначе", "%else", 3},
+  {"%иначе_если", "%elif", 3},
+  {"%добавить", "%include", 3},
+  {"%сбросить", "%undef", 3},
+  {"%макрос", "%macro", 3},
+  {"%конец_макроса", "%endmacro", 3},
+  {"%задать", "%assign", 3},
+  {"%цикл", "%rep", 3},
+  {"%конец_цикла", "%endrep", 3}
 };
 
-void parse_line(const char *line, FILE *out, int mode) {
+void parse_line(const char *line, FILE *out, int mode) 
+{
     char token[256];
     char trans_buf[256];
     int t_idx = 0;
     int is_first_token = 1;
 
     int start_pos = 0;
-    while (line[start_pos] == ' ' || line[start_pos] == '\t') {
+    while (line[start_pos] == ' ' || line[start_pos] == '\t') 
+    {
         fprintf(out, "%c", line[start_pos]); 
         start_pos++;
     }
 
-    if (line[start_pos] == '\n' || line[start_pos] == '\0') {
+    if (line[start_pos] == '\n' || line[start_pos] == '\0') 
+    {
         fprintf(out, "\n");
         return;
     }
 
-    if (line[start_pos] == '%') { fprintf(out, "%s", &line[start_pos]);return;}
-
-    for (int i = start_pos; line[i] != '\0'; i++) {
+    int i = start_pos;
+    while (line[i] != '\0') 
+    {
         unsigned char c = line[i];
-        if ((c == 0xD0 || c == 0xD1) && line[i + 1] != '\0') {
-            token[t_idx++] = line[i];
-            token[t_idx++] = line[i + 1];
-            i++;
-            if (t_idx >= 254) t_idx = 254;
+
+        if ((c == 0xD0 || c == 0xD1) && line[i + 1] != '\0') 
+        {
+            if (t_idx < 253) 
+            {
+                token[t_idx++] = line[i];
+                token[t_idx++] = line[i + 1];
+            }
+            i += 2;
             continue;
         }
 
         int is_comment = (c == ';');
-        if (!is_comment && c == '\\' && line[i + 1] == '\\') {
+        if (!is_comment && c == '\\' && line[i + 1] == '\\') 
             is_comment = 1;
-        }
-
-        if (is_comment) {
-            if (t_idx > 0) {
+        
+        if (is_comment) 
+        {
+            if (t_idx > 0) 
+            {
                 token[t_idx] = '\0';
                 clean_token(token);
-                if (strlen(token) > 0) {
-                    fprintf(out, is_first_token ? "%s" : " %s", translate_token(token, trans_buf, mode));
-                }
+                if (strlen(token) > 0) 
+                    fprintf(out, "%s", translate_token(token, trans_buf, mode));
             }
-            if (c == '\\') {
+            
+            if (c == '\\') 
                 fprintf(out, " ; %s", &line[i + 2]);
-            } else {
-                fprintf(out, " %s", &line[i]);
-            }
+            else 
+                fprintf(out, "%s", &line[i]); 
             return;
         }
 
-        if (c == ':') {
+        if (c == ':') 
+        {
             token[t_idx] = '\0';
             clean_token(token);
             fprintf(out, "%s:\n", translate_token(token, trans_buf, mode));
             return;
         }
 
-        if (c == ' ' || c == '\t' || c == ',' || c == '[' || c == ']' || c == '+' || c == '-') {
-            if (t_idx > 0) {
+        if (c == ' ' || c == '\t' || c == ',' || c == '[' || c == ']' || 
+            c == '+' || c == '-' || c == '*' || c == '/' || c == '\n' || c == '\r') 
+        {
+            if (t_idx > 0) 
+            {
                 token[t_idx] = '\0';
                 clean_token(token);
 
-                if (strlen(token) > 0) {
+                if (strlen(token) > 0) 
+                {
                     const char *translated = translate_token(token, trans_buf, mode);
-                    if (is_first_token) {
-                        fprintf(out, "%s", translated);
-                        is_first_token = 0;
-                    } else {
-                        fprintf(out, " %s", translated);
-                    }
+                    fprintf(out, "%s", translated);
+                    is_first_token = 0;
                 }
                 t_idx = 0;
             }
 
-            if (c == ',') fprintf(out, ",");
-            else if (c == '[') fprintf(out, " [");
-            else if (c == ']') fprintf(out, "]");
-            else if (c == '+') fprintf(out, " +");
-            else if (c == '-') fprintf(out, " -");
-            
+            fprintf(out, "%c", c);
+            i++;
             continue;
         }
 
-        token[t_idx++] = c;
-        if (t_idx >= 255) t_idx = 255;
+        if (t_idx < 255) 
+            token[t_idx++] = c;
+        
+        i++;
     }
 
-    if (t_idx > 0) {
+    if (t_idx > 0) 
+    {
         token[t_idx] = '\0';
         clean_token(token);
-        if (strlen(token) > 0) {
-            const char *translated = translate_token(token, trans_buf, mode);
-            fprintf(out, is_first_token ? "%s\n" : " %s\n", translated);
-        }
-    } else {
-        fprintf(out, "\n");
+        if (strlen(token) > 0) 
+            fprintf(out, "%s", translate_token(token, trans_buf, mode));
     }
 }
+
 
 static void transliterate(const char *src, char *dest)
 {
@@ -310,7 +330,7 @@ const char *translate_token(const char *token, char *buffer, int current_mode)
     if (strcmp(token, keywords[i].ru) == 0) {
       if ((keywords[i].mode & current_mode) == 0)
       {
-        fprintf(stderr, "Rusm Error: Instruction '%s' is not supported in %d-bit mode\n", token, current_mode == 1 ? 32 : 64);
+        fprintf(stderr, _("Rusm Error: Instruction '%s' is not supported in %d-bit mode\n"), token, current_mode == 1 ? 32 : 64);
         exit(1);
       }
       return keywords[i].nasm;
@@ -355,4 +375,68 @@ int contains_cyrillic(const char *str)
       str++;
     }
   return 0;
+}
+
+int run_translator(const char *input_file, const char *output_asm_file, const char *format)
+{
+  if (!input_file || !output_asm_file) return 1;
+
+  int is_valid = 0;
+
+  const char *target_fmt = format;
+  if (!target_fmt || strlen(target_fmt) == 0) {
+#if defined(RUSM_PLAT_WINDOWS)
+    target_fmt = "win64";
+#elif defined(__linux__) || defined(__unix__) || defined(__realix__)
+    target_fmt = "elf64";
+#elif defined(__APPLE__)
+    target_fmt = "macho64";
+#else
+    target_fmt = "bin";
+#endif
+  }
+
+  for (int gopher/*previously java*/ = 0; gopher < 5; gopher++)
+    {
+      if(strcmp(target_fmt, _valid_formats[gopher]) == 0) { is_valid = 1; break; }
+    }
+
+  if (!is_valid)
+    {
+      fprintf(stderr, _("Rusm \033[31mError\033[0m: Unknown format '%s'.\n"), target_fmt);
+	      return 1;
+    }
+
+	FILE *in = fopen(input_file, "r");
+        FILE *temp = fopen(output_asm_file, "w");
+
+	if (!in)
+	  {
+	    fprintf(stderr, _("Rusm \033[31mError\033[0m: Cannot open input file: '%s'\n"), input_file);
+	    if (temp) fclose(temp);
+	    return 1;
+	  }
+
+	if (temp)
+	  {
+	    fprintf(stderr, _("Rusm \033[31mError\033[0m: cannot create temporary file!\n"));
+	    fclose(in);
+	    return 1;
+	  }
+
+#if defined(RUSM_PLAT_WINDOWS)
+	fprintf(temp, "%%define TARGET_WINDOWS 1\n");
+	fprintf(temp, "%%define ТАРГЕТ_ВИНДОВС 1\n");
+#elif defined(__linux__) || defined(__unix__) || defined(__realix__)
+	fprintf(temp, "%%define TARGET_LINUX 1\n");
+	fprintf(temp, "%%define ТАРГЕТ_ЛИНУКС 1\n");
+#elif defined(__APPLE__)
+	fprintf(temp, "%%define TARGET_APPLE 1\n");
+	fprintf(temp, "%%define ТАРГЕТ_ЭПЛ 1\n");
+#endif
+
+	char line[1024];
+	int mode = 1;
+	if (strcmp(target_fmt, "elf64") == 0 || strcmp(target_fmt, "win64") == 0 || strcmp(target_fmt, "macho64") == 0)
+	  mode = 2;
 }

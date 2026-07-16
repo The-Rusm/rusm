@@ -8,206 +8,360 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-18 11:20+0500\n"
-"PO-Revision-Date: 2026-06-18 11:25+0500\n"
+"POT-Creation-Date: 2026-06-30 16:40+0500\n"
+"PO-Revision-Date: 2026-06-30 16:43+0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 3.7\n"
+"X-Generator: Poedit 3.9\n"
 
-#: ../src/main.c:14
+#: src/build.c:49
 #, c-format
-msgid "\033[35mRusm\033[0m the russian assembly\n"
-msgstr "\033[35mRusm\033[0m - русский ассемблер\n"
+msgid "Rusm [31mError[0m: cannot open file build config file!\n"
+msgstr ""
+"[31mОшибка[0m Rusm: невозможно открыть конфигурационный файл сборки!\n"
 
-#: ../src/main.c:15
+#: src/build.c:136
 #, c-format
-msgid "\033[36mOptions\033[0m:\n"
-msgstr "\033[36mОпции\033[0m: \n"
+msgid "[32mInfo[0m: Starting build %s\n"
+msgstr "[32mИнфо[0m: Запуск сборки %s\n"
 
-#: ../src/main.c:16
+#: src/build.c:155
 #, c-format
-msgid "\t-o/--output\tSpecify output file\n"
-msgstr "\t-o/--output\tУказать выходной файл\n"
+msgid "[33mWarning[0m: No flags specified.\n"
+msgstr "[33mВнимание[0m: Не указаны флаги.\n"
 
-#: ../src/main.c:17
+#: src/build.c:176
 #, c-format
-msgid "\t-f/--format\tSpecify output assembly format\n"
-msgstr "\t-f/--format\tУказать выходной формат ассемблера\n"
+msgid "\r[36mCompiling[0m [%zu/%zu] %-30s"
+msgstr "\r[36mКомпиляция[0m [%zu/%zu] %-30s"
 
-#: ../src/main.c:18
+#: src/build.c:181
 #, c-format
-msgid "\t-v/--version\tView version of rusm\n"
-msgstr "\t-v/--version\tПосмотреть версию rusm\n"
+msgid ""
+"\n"
+"[31mError[0m: Failed to compile %s\n"
+msgstr ""
+"\n"
+"[31mОшибка[0m: Не удалось скомпилировать %s\n"
 
-#: ../src/main.c:19
+#: src/build.c:198
+#, c-format
+msgid "[32mInfo[0m: Compiling entry file '%s'...\n"
+msgstr "[32mИнфо[0m: Компиляция основного файла '%s'...\n"
+
+#: src/build.c:201
+#, c-format
+msgid "[31mError[0m: Failed to compile entry file\n"
+msgstr "[31mОшибка[0m: Не удалось скомпилировать основной файл\n"
+
+#: src/build.c:209
+#, c-format
+msgid "[32mInfo[0m: Linking %zu object files...\n"
+msgstr "[32mИнфо[0m: Компоновка %zu объектных файлов...\n"
+
+#: src/build.c:222
+#, c-format
+msgid "[31mError[0m: Linking failed.\n"
+msgstr "[31mОшибка[0m: Компоновка не удалась.\n"
+
+#: src/main.go:48
+#, go-format
+msgid "Rusm [31mError[0m of CWD get: %v\n"
+msgstr "[31mОшибка[0m Rusm в получении CWD: %v\n"
+
+#: src/main.go:54
+#, go-format
+msgid "Rusm [31mError[0m of file read: %v\n"
+msgstr "[31mОшибка[0m Rusm в чтении файла: %v\n"
+
+#: src/main.go:60
+#, go-format
+msgid "Rusm [31mError[0m of JSON parse: %v\n"
+msgstr "[31mОшибка[0m Rusm в парсинге JSON: %v\n"
+
+#: src/main.go:73
+#, go-format
+msgid "[32mInfo[0m: Fetching repository %s...\n"
+msgstr "[32mИнфо[0m: Получение репозитория %s...\n"
+
+#: src/main.go:79
+#, go-format
+msgid "Rusm [31mError[0m of package fetching %s: %v\n"
+msgstr "[31mОшибка[0m Rusm при получении пакета %s: %v\n"
+
+#: src/main.go:83
+#, go-format
+msgid "[33mWarning[0m Package '%s' already exists in cache, skipping. \n"
+msgstr "[33mВнимание[0m Пакет '%s' уже существует в кэше, пропуск. \n"
+
+#: src/main.go:90
+#, go-format
+msgid "[32mInfo[0m: Compiling package %s...\n"
+msgstr "[32mИнфо[0m: компиляция пакета %s...\n"
+
+#: src/main.go:98
+msgid "Rusm [31mError[0m: Not found C/C++ compiler\n"
+msgstr "[31mОшибка[0m Rusm: Не найден компилятор C/C++\n"
+
+#: src/main.go:101
+#, go-format
+msgid "Using compiler: %s\n"
+msgstr "Использование компилятора: %s\n"
+
+#: src/main.go:107
+msgid "Rusm [31mError[0m: Not found python interpreter\n"
+msgstr "[31mОшибка[0m Rusm: Не найден интерпретатор python\n"
+
+#: src/main.go:110
+#, go-format
+msgid "Using python: %s"
+msgstr "Использование python: %s"
+
+#: src/main.go:114
+msgid ""
+"Rusm [31mError[0m: not specified block foreign_target for foreign field!\n"
+msgstr ""
+"[31mОшибка[0m Rusm: не указан блок foreign_target для поля foreign!\r\n"
+
+#: src/main.go:119
+#, go-format
+msgid "Rusm [31mError[0m: target binary '%s' not found in PATH\n"
+msgstr ""
+"[31mОшибка[0m Rusm: кастомный исполняемый файл '%s' не найден в PATH\n"
+
+#: src/main.go:126
+#, go-format
+msgid "[32mInfo[0m: Starting custom binary '%s'\n"
+msgstr "[32mИнфо[0m: Запуск кастомного исполняемого файла '%s'\n"
+
+#: src/main.go:135
+#, go-format
+msgid "Rusm [31mError[0m: Failed custom build for %s: %v\n"
+msgstr ""
+"[31mОшибка[0m Rusm: Сборка не удалась для кастомного компонента %s: %v\n"
+
+#: src/main.go:140
+#, go-format
+msgid "[33mWarning[0m: Unknown target '%s'\n"
+msgstr "[33mВнимание[0m: Неизвестная цель '%s'\n"
+
+#: src/translator.c:332
+#, c-format
+msgid "Rusm Error: Instruction '%s' is not supported in %d-bit mode\n"
+msgstr "Ошибка Rusm: Инструкция '%s' не поддерживается в %d-битном режиме\n"
+
+#: src/main.c:18
+#, c-format
+msgid "[35mRusm[0m the russian assembly\n"
+msgstr "[35mRusm[0m\n"
+
+#: src/main.c:19
+#, c-format
+msgid "[36mOptions[0m:\n"
+msgstr "[36mОпции[0m:\r\n"
+
+#: src/main.c:20
+#, c-format
+msgid "\t-o/--output\t\tSpecify output file\n"
+msgstr "\t-o/--output\t\tУказать выходной файл\n"
+
+#: src/main.c:21
+#, c-format
+msgid "\t-f/--format\t\tSpecify output assembly format\n"
+msgstr "\t-f/--format\t\tУказать выходной формат ассемблера\n"
+
+#: src/main.c:22
+#, c-format
+msgid "\t-v/--version\t\tView version of rusm\n"
+msgstr "\t-v/--version\t\tПосмотреть версию Rusm\n"
+
+#: src/main.c:23
 #, c-format
 msgid "\t-sF/--supported-formats\tView rusm's supported formats\n"
-msgstr "\t-sF/--supported-formats\tПосмотреть поддерживаемые rusm форматы\n"
+msgstr "\t-sF/--supported-formats\tПосмотреть поддерживаемые Rusm форматы\n"
 
-#: ../src/main.c:20
+#: src/main.c:24
 #, c-format
 msgid ""
 "\t-tA/--type-of-app\tSet application type(Windows specific flag, ignored in "
 "unix)\n"
-msgstr ""
-"\t-tA/--type-of-app\tУстановить тип приложения(флаг для Windows, "
-"игнорируется в Unix\n"
+msgstr "\t-tA/--type-of-app\tУказать тип приложения(только для windows)\n"
 
-#: ../src/main.c:21
+#: src/main.c:25
 #, c-format
-msgid "\t-i/--info\tLearn info about rusm\n"
-msgstr "\t-i/--info\tУзнать информацию о rusm\n"
+msgid "\t-i/--info\t\tLearn info about rusm\n"
+msgstr "\t-i/--info\t\tИнформация о Rusm\n"
 
-#: ../src/main.c:22
+#: src/main.c:26
 #, c-format
-msgid "\t-I/--init\tInitialize project in current directory\n"
-msgstr "\t-I/--init\tИнициализировать проект в текущей директории\n"
+msgid "\t-r/--resolve\t\tFetch additional project's\n"
+msgstr "\t-r/--resolve\t\tПолучение других проектов\n"
 
-#: ../src/main.c:23
+#: src/main.c:27
+#, c-format
+msgid "\t-b/--build\t\tBuild rusm project\n"
+msgstr "\t-b/--build\t\tСборка проекта rusm\n"
+
+#: src/main.c:28
+#, c-format
+msgid "\t-I/--init\t\tInitialize project in current directory\n"
+msgstr "\t-I/--init\t\tСоздать новый проект в текущей директории\n"
+
+#: src/main.c:29
 #, c-format
 msgid ""
-"\t-l/--link\tLink additional libraries(separated by spaces for Win, or "
+"\t-l/--link\t\tLink additional libraries(separated by spaces for Win, or "
 "individual flags)\n"
 msgstr ""
-"\t-l/--link\tСвязать дополнительные библиотеки(через пробелы на Windows или "
-"отдельных флагов)\n"
+"\t-l/--link\t\tДобавить другие библиотеки для компоновки (разделены "
+"пробелами для Win или отдельных флагов.)\n"
 
-#: ../src/main.c:24
+#: src/main.c:30
 #, c-format
-msgid "\t-h/--help\tShow this help\n"
-msgstr "\t-h/--help\tПоказать это сообщение\n"
+msgid "\t-h/--help\t\tShow this help\n"
+msgstr "\t-h/--help\t\tПоказать этот экран помощи\n"
 
-#: ../src/main.c:25
+#: src/main.c:31
 #, c-format
 msgid ""
-"\t-k/--keep\tKeep temporary file\n"
+"\t-k/--keep\t\tKeep temporary file\n"
 "\n"
 msgstr ""
-"\t-k/--keep\tНе удалять временный файл\n"
+"\t-k/--keep\t\tНе удалять временный файл\n"
 "\n"
 
-#: ../src/main.c:30
+#: src/main.c:36
 #, c-format
-msgid "The \033[35mrusm\033[0m, an Russian Assembly\n"
-msgstr "\033[35mRusm\033[0m, русский ассемблер\n"
+msgid "The [35mrusm[0m, an Russian Assembly\n"
+msgstr "[35mRusm[0m, русский ассемблер\n"
 
-#: ../src/main.c:31
+#: src/main.c:37
 #, c-format
-msgid "\033[36mPlatform: %s\033[0m\n"
-msgstr "\033[36mПлатформа: %s\033[0m\n"
+msgid "[36mPlatform: %s[0m\n"
+msgstr "[36mПлатформа: %s[0m\n"
 
-#: ../src/main.c:32
+#: src/main.c:38
 #, c-format
 msgid "Licensed under MIT License\n"
 msgstr "Лицензировано под лицензией MIT\n"
 
-#: ../src/main.c:33
+#: src/main.c:39
 #, c-format
 msgid "Copyright(c)2026-present Alexander Silaev\n"
 msgstr "Copyright(с)2026-настоящее время, Александр Силаев\n"
 
-#: ../src/main.c:38
+#: src/main.c:44
 #, c-format
 msgid "Rusm's supported formats:\n"
-msgstr "Форматы поддерживаемые rusm:\n"
+msgstr "Поддерживаемые форматы Rusm:\n"
 
-#: ../src/main.c:39
+#: src/main.c:45
 #, c-format
-msgid "\t- \033[32mUnix\033[0m\tELF32\n"
-msgstr "\t- \033[32mЮникс\033[0m\tELF32\r\n"
+msgid "\t- [32mUnix[0m\tELF32\n"
+msgstr "\t- [32mЮникс[0m\t\tELF32\n"
 
-#: ../src/main.c:40
+#: src/main.c:46
 #, c-format
-msgid "\t- \033[32mUnix\033[0m\tELF64\n"
-msgstr "\t- \033[32mЮникс\033[0m\tELF64\r\n"
+msgid "\t- [32mUnix[0m\tELF64\n"
+msgstr "\t- [32mЮникс[0m\t\tELF64\n"
 
-#: ../src/main.c:41
+#: src/main.c:47
 #, c-format
-msgid "\t- \033[33mMicrosoft\033[0m\tWIN32\n"
-msgstr "\t- \033[33mМайкрософт\033[0m\tWIN32\r\n"
+msgid "\t- [33mMicrosoft[0m\tWIN32\n"
+msgstr "\t- [33mМайкрософт[0m\tWIN32\n"
 
-#: ../src/main.c:42
+#: src/main.c:48
 #, c-format
-msgid "\t- \033[33mMicrosoft\033[0m\tWIN64\n"
-msgstr "\t- \033[33mМайкрософт\033[0m\tWIN64\n"
+msgid "\t- [33mMicrosoft[0m\tWIN64\n"
+msgstr "\t- [33mМайкрософт[0m\tWIN64\n"
 
-#: ../src/main.c:43
+#: src/main.c:49
 #, c-format
-msgid "\t- \033[34mApple\033[0m\tMACHO64\n"
-msgstr "\t- \033[34mЭпл\033[0m\tMACH-O64\n"
+msgid "\t- [34mApple[0m\tMACHO64\n"
+msgstr "\t- [34mЭпл[0m\t\tMACHO64\n"
 
-#: ../src/main.c:44
+#: src/main.c:50
 #, c-format
 msgid ""
-"\t- \033[35mBinary\033[0m\n"
+"\t- [35mBinary[0m\n"
 "\n"
 msgstr ""
-"\t- \033[35mДвоичный\033[0m\n"
+"\t- [35mДвоичный[0m\n"
 "\n"
 
-#: ../src/main.c:49
+#: src/main.c:55
 #, c-format
 msgid "Initializing new rusm project...\n"
-msgstr "Инициализация нового проекта Rusm\n"
+msgstr "Создание нового проекта rusm...\n"
 
-#: ../src/main.c:77
+#: src/main.c:83
 #, c-format
-msgid "\t\033[32mCreated\033[0m: src/main.rusm\n"
-msgstr "\t\033[32mСоздан\033[0m: src/main.rusm\n"
+msgid "\t[32mCreated[0m: src/main.rusm\n"
+msgstr "\t[32mСоздан[0m: src/main.rusm\n"
 
-#: ../src/main.c:85
+#: src/main.c:91
 #, c-format
-msgid "\t\033[32mCreated\033[0m: README.md\n"
-msgstr "\t\033[32mСоздан: src/README.md\033[0m\n"
+msgid "\t[32mCreated[0m: README.md\n"
+msgstr "\t[32mСоздан[0m: README.md\n"
 
-#: ../src/main.c:93
+#: src/main.c:99
 #, c-format
-msgid "\t\033[32mCreated\033[0m: LICENSE\n"
-msgstr "\t\033[32mСоздан: LICENSE\033[0m\n"
+msgid "\t[32mCreated[0m: LICENSE\n"
+msgstr "\t[32mСоздан[0m: LICENSE\n"
 
-#: ../src/main.c:116
+#: src/main.c:115
+#, c-format
+msgid "\t[32mCreated[0m: project-build.json"
+msgstr "\t\033[32mСоздан\033[0m: project-build.json"
+
+#: src/main.c:140
 #, c-format
 msgid "Usage: %s <input> [Args]\n"
 msgstr "Использование: %s <входной файл> [Опции]\n"
 
-#: ../src/main.c:140
+#: src/main.c:163
 #, c-format
-msgid "Rusm \033[31mError\033[0m: input file not specified\n"
-msgstr "\033[31mОшибка\033[0m Rusm: не указан входной файл\n"
+msgid "Rusm [31mError[0m: Failed to parse project-build.json!\n"
+msgstr "[31mОшибка[0m Rusm: Парсинг не удался для project-build.json\n"
 
-#: ../src/main.c:161
+#: src/main.c:180
+#, c-format
+msgid "Rusm [31mError[0m: input file not specified\n"
+msgstr "\033[31mОшибка\033[0m Rusm: входной файл не указан\n"
+
+#: src/main.c:201
 #, c-format
 msgid ""
-"Rusm \033[31mError\033[0m: Unsupported format '%s'. See -sF to supported formats\n"
+"Rusm [31mError[0m: Unsupported format '%s'. See -sF to supported formats\n"
 msgstr ""
-"\033[31mОшибка\033[0m Rusm: не поддерживаемый формат '%s'. Используйте -sF для "
-"поддерживаемых форматов\n"
+"\033[31mОшибка\033[0m Rusm: Не поддерживаемый формат '%s'. Посмотрите -sF для списка "
+"доступных форматов.\n"
 
-#: ../src/main.c:167
+#: src/main.c:207
 #, c-format
-msgid "Rusm \033[31mError\033[0m: cannot open input file: '%s'\n"
-msgstr "\033[31mОшибка\033[0m rusm: невозможно открыть входной файл: '%s'\n"
+msgid "Rusm [31mError[0m: cannot open input file: '%s'\n"
+msgstr "\033[31mОшибка\033[0m Rusm: невозможно открыть входной файл: '%s'\n"
 
-#: ../src/main.c:168
+#: src/main.c:208
 #, c-format
-msgid "Rusm \033[31mError\033[0m: cannot create temporary file!\n"
-msgstr "\033[31mОшибка\033[0m rusm: невозможно создать временный файл\n"
+msgid "Rusm [31mError[0m: cannot create temporary file!\n"
+msgstr "\033[31mОшибка\033[0m Rusm: невозможно создать временный файл!\n"
 
-#: ../src/main.c:237
+#: src/main.c:270
 #, c-format
-msgid "Rusm \033[31mError\033[0m: compilation failed\n"
-msgstr "\033[31mОшибка\033[0m rusm: компиляция завершилась неудачей.\n"
+msgid "Rusm [31mError[0m: compilation failed\n"
+msgstr "\033[31mОшибка\033[0m Rusm: Компиляция не удалась\n"
 
-#: ../src/main.c:251
+#: src/main.c:279
 #, c-format
-msgid "Rusm \033[31mError\033[0m: Linking failed\n"
-msgstr "\033[31mОшибка\033[0m rusm: компоновка не удалась\n"
+msgid "Rusm [31mError[0m: Linking failed"
+msgstr "\033[31mОшибка\033[0m Rusm: Компоновка не удалась"
 
-#: ../src/main.c:259
+#: src/main.c:287
 #, c-format
-msgid "\033[32mInfo\033[0m: Temporary file saved at %s"
+msgid "[32mInfo[0m: Temporary file saved at %s"
 msgstr "\033[32mИнфо\033[0m: Временный файл сохранён в %s"

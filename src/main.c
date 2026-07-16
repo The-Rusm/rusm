@@ -1,5 +1,7 @@
-#include "translator.h"
+#include "build.h"  
 #include "cross.h"
+
+#include "translator.h"
 #include <locale.h>
 
 #if defined(RUSM_PLAT_WINDOWS)
@@ -9,20 +11,26 @@ char *platf = "windows";
 char *platf = "unix";
 #endif
 
+const char *_valid_formats[] = {"elf32", "elf64", "win32", "win64", "macho64", "bin"};
+
+#define RUSM_VERSION "0.1.0"
+
 void help(void)
 {
   printf(_("\033[35mRusm\033[0m the russian assembly\n"));
   printf(_("\033[36mOptions\033[0m:\n"));
-  printf(_("\t-o/--output\tSpecify output file\n"));
-  printf(_("\t-f/--format\tSpecify output assembly format\n"));
-  printf(_("\t-v/--version\tView version of rusm\n"));
+  printf(_("\t-o/--output\t\tSpecify output file\n"));
+  printf(_("\t-f/--format\t\tSpecify output assembly format\n"));
+  printf(_("\t-v/--version\t\tView version of rusm\n"));
   printf(_("\t-sF/--supported-formats\tView rusm's supported formats\n"));
   printf(_("\t-tA/--type-of-app\tSet application type(Windows specific flag, ignored in unix)\n"));
-  printf(_("\t-i/--info\tLearn info about rusm\n"));
-  printf(_("\t-I/--init\tInitialize project in current directory\n"));
-  printf(_("\t-l/--link\tLink additional libraries(separated by spaces for Win, or individual flags)\n"));
-  printf(_("\t-h/--help\tShow this help\n"));
-  printf(_("\t-k/--keep\tKeep temporary file\n\n"));
+  printf(_("\t-i/--info\t\tLearn info about rusm\n"));
+  printf(_("\t-r/--resolve\t\tFetch additional project's\n"));
+  printf(_("\t-b/--build\t\tBuild rusm project\n"));
+  printf(_("\t-I/--init\t\tInitialize project in current directory\n"));
+  printf(_("\t-l/--link\t\tLink additional libraries(separated by spaces for Win, or individual flags)\n"));
+  printf(_("\t-h/--help\t\tShow this help\n"));
+  printf(_("\t-k/--keep\t\tKeep temporary file\n\n"));
 }
 
 void info(void)
@@ -92,14 +100,31 @@ void init_project(void)
     fclose(f_readme);
     printf(_("\t\033[32mCreated\033[0m: LICENSE\n"));
   }
+  FILE *f_buildconf = fopen("project-build.json", "w");
+  if (f_buildconf)
+  {
+    fprintf(f_buildconf, "{\n");
+    fprintf(f_buildconf, "\t\"project\": \"YOUR PROJECT NAME\",\n");
+    fprintf(f_buildconf, "\t\"version\": \"1.0.0\",\n");
+    fprintf(f_buildconf, "\t\"format\": \"FORMAT\",\n");
+    fprintf(f_buildconf, "\t\"entry\": \"main.rusm\",\n");
+    fprintf(f_buildconf, "\t\"subentries\": [\"SUB FILES\", \"SUB FILES\"],\n");
+    fprintf(f_buildconf, "\t\"dependencies\": [\"YOUR DEPS OR NULL\"],\n");
+    fprintf(f_buildconf, "\t\"output_dir\": \"/build\",\n");
+    fprintf(f_buildconf, "\t\"flags\": [\"FLAG\"],\n");
+    fprintf(f_buildconf, "\t\"app_type\": \"console\",\n");
+    fprintf(f_buildconf, "}");
+    printf(_("\t\033[32mCreated\033[0m: project-build.json\n"));
+  }
 }
+
+extern int RunResolver();
 
 int main(int argc, char **argv)
 {
   char *input_file = NULL;
   char *output_file = "output.o";
   char *format = "";
-  const char *_valid_formats[] = {"elf32", "elf64", "win32", "win64", "macho64", "bin"};
   int is_valid = 0;
   char tempfile[256];
   char *typeofapp = "console";
@@ -121,7 +146,7 @@ int main(int argc, char **argv)
   {
     if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) { help(); return 0; }
     else if (strcmp(argv[i], "-i") == 0 || strcmp(argv[i], "--info") == 0) { info(); return 0; }
-    else if (strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--version") == 0) { printf("\033[35mRusm\033[0m v0.1.3\n"); return 0; }
+    else if (strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--version") == 0) { printf("\033[35mRusm\033[0m v%s\n", RUSM_VERSION); return 0; }
     else if (strcmp(argv[i], "-sF") == 0 || strcmp(argv[i], "--supported-formats") == 0) { supported_formats(); return 0; }
     else if (strcmp(argv[i], "-o") == 0 || strcmp(argv[i], "--output") == 0) { if (i + 1 < argc) output_file = argv[++i]; }
     else if (strcmp(argv[i], "-tA") == 0 || strcmp(argv[i], "--type-of-app") == 0) { if (i + 1 < argc) typeofapp = argv[++i]; }
@@ -129,6 +154,22 @@ int main(int argc, char **argv)
     else if (strcmp(argv[i], "-l") == 0 || strcmp(argv[i], "--link") == 0) { if (i + 1 < argc) libs = argv[++i]; }
     else if (strcmp(argv[i], "-I") == 0 || strcmp(argv[i], "--init") == 0) {init_project(); return 0;}
     else if (strcmp(argv[i], "-k") == 0 || strcmp(argv[i], "--keep") == 0) { keep_temp = 1; continue; }
+    else if (strcmp(argv[i], "-r") == 0 || strcmp(argv[i], "--resolve") == 0) { return RunResolver(); }
+    else if (strcmp(argv[i], "-b") == 0 || strcmp(argv[i], "--build") == 0) 
+    {
+      BuildConf *config = NULL;
+
+      if (config_parse("project-build.json", &config) != 0)
+      {
+        fprintf(stderr, _("Rusm \033[31mError\033[0m: Failed to parse project-build.json!\n"));
+        return 1;
+      }
+
+      dobuild(config);
+
+      config_cleanup(config);
+      return 0;
+    }
     else
     {
       if (argv[i][0] != '-') input_file = argv[i];
@@ -214,45 +255,33 @@ int main(int argc, char **argv)
     if (out_type == FILE_TYPE_EXECUTABLE || out_type == FILE_TYPE_UNKNOWN) need_linking = 1;
   }
 
-  char fulled[2048];
   char intermediate_obj[256];
   
   if (need_linking) {
-#if defined(RUSM_PLAT_WINDOWS)
-      snprintf(intermediate_obj, sizeof(intermediate_obj), "%s.obj", tempfile);
-      snprintf(fulled, sizeof(fulled), "\"\"%s\" -f %s \"%s\" -o \"%s\"\"", nasm_bin, format, tempfile, intermediate_obj);
-#else
-      snprintf(intermediate_obj, sizeof(intermediate_obj), "%s.o", tempfile);
-      snprintf(fulled, sizeof(fulled), "\"%s\" -f %s \"%s\" -o \"%s\"", nasm_bin, format, tempfile, intermediate_obj);
-#endif
-  } else {
-#if defined(RUSM_PLAT_WINDOWS)
-      snprintf(fulled, sizeof(fulled), "\"\"%s\" -f %s \"%s\" -o \"%s\"\"", nasm_bin, format, tempfile, output_file);
-#else
-      snprintf(fulled, sizeof(fulled), "\"%s\" -f %s \"%s\" -o \"%s\"", nasm_bin, format, tempfile, output_file);
-#endif
+    #if defined(RUSM_PLAT_WINDOWS)
+          snprintf(intermediate_obj, sizeof(intermediate_obj), "%s.obj", tempfile);
+    #else
+          snprintf(intermediate_obj, sizeof(intermediate_obj), "%s.o", tempfile);
+    #endif
   }
-  
-  if (system(fulled) != 0) {
+
+  const char *nasm_out = need_linking ? intermediate_obj : output_file;
+  if (exec_nasm(format, "", tempfile, nasm_out) != 0)
+  {
     fprintf(stderr, _("Rusm \033[31mError\033[0m: compilation failed\n"));
-      return 1;
+    if (need_linking) remove(intermediate_obj);
+    return 1;
   }
 
   if (need_linking) {
-      char link_cmd[2048];
-#if defined(RUSM_PLAT_WINDOWS)
-      snprintf(link_cmd, sizeof(link_cmd), "\"\"%s\" /nodefaultlib /subsystem:%s /entry:main %s /out:\"%s\" \"%s\"\"", 
-               linker_bin, typeofapp, libs, output_file, intermediate_obj);
-#else
-#endif
-snprintf(link_cmd, sizeof(link_cmd), "%s %s -o \"%s\" \"%s\"", linker_bin, libs, output_file, intermediate_obj);
-
-      if (system(link_cmd) != 0) {
-	fprintf(stderr, _("Rusm \033[31mError\033[0m: Linking failed\n"));
-          remove(intermediate_obj);
-          return 1;
-      }
+    char *libsarr[] = { (char*)libs, NULL };
+    if (linkfile(format, typeofapp, libsarr, intermediate_obj, output_file) != 0)
+    {
+      fprintf(stderr, _("Rusm \033[31mError\033[0m: Linking failed"));
       remove(intermediate_obj);
+      return 1;
+    }
+    remove(intermediate_obj);
   }
 
   if (!keep_temp) if (strlen(tempfile) > 0) remove(tempfile);
